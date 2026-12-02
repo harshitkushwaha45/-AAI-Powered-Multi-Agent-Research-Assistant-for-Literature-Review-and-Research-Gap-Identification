@@ -1,5 +1,6 @@
 import { User, serializeUser } from "../models/User.js";
 import {
+  getJwtSecret,
   hashPassword,
   verifyPassword,
   signAccessToken,
@@ -17,6 +18,9 @@ function getDummyPasswordHash() {
 }
 
 export async function register(req, res) {
+  // Ensure JWT signing is properly configured before persisting a new user.
+  getJwtSecret();
+
   const validation = validateRegistrationInput(req.body);
   if (!validation.valid) {
     return res.status(400).json({ error: validation.error });
@@ -46,11 +50,20 @@ export async function register(req, res) {
     throw err;
   }
 
-  const token = signAccessToken(user);
+  let token;
+  try {
+    token = signAccessToken(user);
+  } catch (err) {
+    await User.deleteOne({ _id: user._id }).catch(() => {});
+    throw err;
+  }
+
   return res.status(201).json({ token, user: serializeUser(user) });
 }
 
 export async function login(req, res) {
+  getJwtSecret();
+
   const validation = validateLoginInput(req.body);
   if (!validation.valid) {
     return res.status(400).json({ error: validation.error });

@@ -12,6 +12,7 @@ import {
   validateLoginInput,
 } from "../../src/utils/authUtils.js";
 import { createApp } from "../../src/app.js";
+import { env } from "../../src/config/env.js";
 import { User } from "../../src/models/User.js";
 import { ResearchSession } from "../../src/models/ResearchSession.js";
 import { GraphRepository } from "../../src/services/graphRepository.js";
@@ -321,5 +322,28 @@ describe("Auth Routes & Session Ownership Integration", () => {
 
     // Non-existent session returns 404
     assert.equal((await request(`/api/research/${missingSessionId}`, { headers: authHeader })).status, 404);
+  });
+
+  it("does not persist a user if JWT_SECRET is misconfigured in production", async () => {
+    const prevNodeEnv = env.nodeEnv;
+    const prevJwtSecret = env.jwtSecret;
+    env.nodeEnv = "production";
+    env.jwtSecret = "";
+
+    try {
+      const res = await request("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          name: "Fail Fast User",
+          email: "failfast@example.org",
+          password: "StrongPassword#99",
+        }),
+      });
+      assert.equal(res.status, 500);
+      assert.equal(usersByEmail.has("failfast@example.org"), false);
+    } finally {
+      env.nodeEnv = prevNodeEnv;
+      env.jwtSecret = prevJwtSecret;
+    }
   });
 });

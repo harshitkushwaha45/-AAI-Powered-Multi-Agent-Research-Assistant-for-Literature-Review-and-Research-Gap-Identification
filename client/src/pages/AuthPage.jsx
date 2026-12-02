@@ -11,12 +11,13 @@ export default function AuthPage({ mode = "login" }) {
   const location = useLocation();
 
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => location.state?.prefillEmail || "");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [isEmailConflict, setIsEmailConflict] = useState(false);
 
   useDocumentTitle(isRegister ? "Create Account — ResearchMind" : "Sign In — ResearchMind");
 
@@ -36,13 +37,18 @@ export default function AuthPage({ mode = "login" }) {
 
   useEffect(() => {
     setError(null);
+    setIsEmailConflict(false);
     setPassword("");
     setConfirmPassword("");
-  }, [mode]);
+    if (location.state?.prefillEmail) {
+      setEmail(location.state.prefillEmail);
+    }
+  }, [mode, location.state?.prefillEmail]);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
+    setIsEmailConflict(false);
 
     const trimmedEmail = email.trim();
     if (isRegister && name.trim().length < 2) {
@@ -71,6 +77,7 @@ export default function AuthPage({ mode = "login" }) {
       }
       navigate(redirectTo, { replace: true, state: preservedState });
     } catch (err) {
+      setIsEmailConflict(isRegister && err.response?.status === 409);
       setError(err.response?.data?.error || err.message || "Authentication failed.");
       setSubmitting(false);
     }
@@ -98,7 +105,16 @@ export default function AuthPage({ mode = "login" }) {
             role="alert"
             className="mt-5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
           >
-            {error}
+            <p>{error}</p>
+            {isEmailConflict && (
+              <Link
+                to="/login"
+                state={{ ...(location.state || {}), prefillEmail: email.trim() }}
+                className="mt-1.5 inline-block font-semibold text-brand-700 underline hover:text-brand-800"
+              >
+                Sign in with this email instead &rarr;
+              </Link>
+            )}
           </div>
         )}
 
