@@ -14,7 +14,7 @@ const NO_THINKING = { thinkingBudget: 0 };
 const modelSupportsThinkingConfig = !env.geminiModel.includes("lite");
 
 const RETRYABLE_STATUS = new Set([429, 500, 503]);
-const CALL_TIMEOUT_MS = 12000;
+const CALL_TIMEOUT_MS = 25000;
 
 async function generateWithTimeout(request, timeoutMs = CALL_TIMEOUT_MS) {
   let timer;

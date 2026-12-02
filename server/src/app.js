@@ -3,6 +3,7 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import { env } from "./config/env.js";
+import authRoutes from "./routes/authRoutes.js";
 import researchRoutes from "./routes/researchRoutes.js";
 import graphRoutes from "./routes/graphRoutes.js";
 import hypothesisRoutes from "./routes/hypothesisRoutes.js";
@@ -50,10 +51,11 @@ export function createApp() {
       status: "online",
       version: "1.0.0",
       health: "/api/health",
-      endpoints: ["/api/research", "/api/graph", "/api/hypotheses", "/api/evaluations"],
+      endpoints: ["/api/auth", "/api/research", "/api/graph", "/api/hypotheses", "/api/evaluations"],
     })
   );
   app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+  app.use("/api/auth", apiLimiter, authRoutes);
   app.use("/api/research", apiLimiter, researchRoutes);
   app.use("/api/graph", apiLimiter, graphRoutes);
   app.use("/api/hypotheses", apiLimiter, hypothesisRoutes);

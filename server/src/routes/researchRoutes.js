@@ -2,6 +2,7 @@ import { Router } from "express";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { createSessionLimiter } from "../middleware/rateLimiters.js";
 import { validateObjectIdParam } from "../middleware/validateObjectId.js";
+import { requireAuth, requireSessionOwner } from "../middleware/authMiddleware.js";
 import {
   startResearch,
   getSession,
@@ -13,11 +14,13 @@ import {
 
 const router = Router();
 
+router.use(requireAuth);
+
 router.post("/", createSessionLimiter, asyncHandler(startResearch));
 router.get("/", asyncHandler(listSessions));
-router.get("/:id", validateObjectIdParam("id"), asyncHandler(getSession));
-router.get("/:id/papers", validateObjectIdParam("id"), asyncHandler(getSessionPapers));
-router.post("/:id/retry", validateObjectIdParam("id"), asyncHandler(retryResearch));
-router.delete("/:id", validateObjectIdParam("id"), asyncHandler(deleteSession));
+router.get("/:id", validateObjectIdParam("id"), requireSessionOwner(), asyncHandler(getSession));
+router.get("/:id/papers", validateObjectIdParam("id"), requireSessionOwner(), asyncHandler(getSessionPapers));
+router.post("/:id/retry", validateObjectIdParam("id"), requireSessionOwner(), asyncHandler(retryResearch));
+router.delete("/:id", validateObjectIdParam("id"), requireSessionOwner(), asyncHandler(deleteSession));
 
 export default router;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search, Loader2, Calendar } from "lucide-react";
 
 const EXAMPLE_TOPICS = [
@@ -8,9 +8,24 @@ const EXAMPLE_TOPICS = [
   "Graph Neural Networks for drug discovery",
 ];
 
-export default function TopicForm({ onSubmit, submitting }) {
-  const [topic, setTopic] = useState("");
-  const [cutoffYear, setCutoffYear] = useState("");
+export default function TopicForm({
+  onSubmit,
+  submitting,
+  initialTopic = "",
+  initialCutoffYear = "",
+}) {
+  const [topic, setTopic] = useState(initialTopic);
+  const [cutoffYear, setCutoffYear] = useState(
+    initialCutoffYear ? String(initialCutoffYear) : ""
+  );
+
+  useEffect(() => {
+    if (initialTopic) setTopic(initialTopic);
+  }, [initialTopic]);
+
+  useEffect(() => {
+    if (initialCutoffYear) setCutoffYear(String(initialCutoffYear));
+  }, [initialCutoffYear]);
 
   function handleSubmit(e) {
     e.preventDefault();

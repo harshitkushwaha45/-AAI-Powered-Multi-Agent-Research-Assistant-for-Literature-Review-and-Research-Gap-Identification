@@ -45,7 +45,7 @@ export async function runPipeline(sessionId) {
 
     // Agent 1 — Paper Finder
     currentStep = "paper_finder";
-    await setStep(sessionId, currentStep, "running", "Searching arXiv and Semantic Scholar...");
+    await setStep(sessionId, currentStep, "running", "Searching Semantic Scholar, arXiv, and OpenAlex...");
     const papers = await runPaperFinder(sessionId, topic);
     await ResearchSession.updateOne({ _id: sessionId }, { $set: { paperCount: papers.length } });
     await setStep(sessionId, currentStep, "completed", `Found ${papers.length} papers`);

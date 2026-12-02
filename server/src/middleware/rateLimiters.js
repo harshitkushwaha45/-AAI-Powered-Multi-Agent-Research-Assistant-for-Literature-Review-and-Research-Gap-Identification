@@ -18,3 +18,12 @@ export const createSessionLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "Too many research sessions created from this IP. Please try again later." },
 });
+
+// Protects login and registration endpoints from credential stuffing and brute-force attempts.
+export const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: process.env.NODE_ENV === "development" ? 200 : 25,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many authentication attempts. Please try again later." },
+});

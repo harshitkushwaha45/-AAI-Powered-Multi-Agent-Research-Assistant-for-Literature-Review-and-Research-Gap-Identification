@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Clock, ListChecks, Loader2, Trash2, X } from "lucide-react";
 import { fetchRecentSessions, deleteSession } from "../api/researchApi.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import ConfirmDialog from "./ConfirmDialog.jsx";
 
 const STATUS_STYLES = {
@@ -12,7 +13,9 @@ const STATUS_STYLES = {
 };
 
 export default function RecentSessionsList() {
+  const { isAuthenticated, loading: authLoading } = useAuth();
   const [sessions, setSessions] = useState([]);
+  const [loaded, setLoaded] = useState(false);
   const [selectMode, setSelectMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [pendingDelete, setPendingDelete] = useState(null); // { ids, label } | null
@@ -20,8 +23,28 @@ export default function RecentSessionsList() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchRecentSessions().then(setSessions).catch(() => {});
-  }, []);
+    if (authLoading || !isAuthenticated) {
+      setSessions([]);
+      setLoaded(false);
+      return;
+    }
+
+    let active = true;
+    fetchRecentSessions()
+      .then((data) => {
+        if (active) {
+          setSessions(data);
+          setLoaded(true);
+        }
+      })
+      .catch(() => {
+        if (active) setLoaded(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [authLoading, isAuthenticated]);
 
   function exitSelectMode() {
     setSelectMode(false);
@@ -53,6 +76,16 @@ export default function RecentSessionsList() {
       setDeleting(false);
       setPendingDelete(null);
     }
+  }
+
+  if (!isAuthenticated) return null;
+
+  if (loaded && sessions.length === 0) {
+    return (
+      <div className="mt-12 w-full max-w-2xl rounded-xl border border-dashed border-slate-200 bg-white/70 px-5 py-6 text-center text-xs text-slate-500">
+        Your personal workspace is ready. Enter a research topic above to start your first multi-agent analysis.
+      </div>
+    );
   }
 
   if (sessions.length === 0) return null;

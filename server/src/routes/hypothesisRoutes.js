@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { validateObjectIdParam } from "../middleware/validateObjectId.js";
+import { requireAuth, requireSessionOwner } from "../middleware/authMiddleware.js";
 import {
   getSessionHypotheses,
   exportSessionReport,
@@ -8,7 +9,9 @@ import {
 
 const router = Router();
 
-router.get("/:id", validateObjectIdParam("id"), asyncHandler(getSessionHypotheses));
-router.get("/:id/export", validateObjectIdParam("id"), asyncHandler(exportSessionReport));
+router.use(requireAuth);
+
+router.get("/:id", validateObjectIdParam("id"), requireSessionOwner(), asyncHandler(getSessionHypotheses));
+router.get("/:id/export", validateObjectIdParam("id"), requireSessionOwner(), asyncHandler(exportSessionReport));
 
 export default router;

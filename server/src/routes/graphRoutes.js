@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { validateObjectIdParam } from "../middleware/validateObjectId.js";
+import { requireAuth, requireSessionOwner } from "../middleware/authMiddleware.js";
 import {
   getSubgraph,
   getGraphStats,
@@ -10,9 +11,11 @@ import {
 
 const router = Router();
 
-router.get("/:id", validateObjectIdParam("id"), asyncHandler(getSubgraph));
-router.get("/:id/stats", validateObjectIdParam("id"), asyncHandler(getGraphStats));
-router.get("/:id/paths", validateObjectIdParam("id"), asyncHandler(findGraphPaths));
-router.get("/:id/integrity", validateObjectIdParam("id"), asyncHandler(verifyGraphIntegrity));
+router.use(requireAuth);
+
+router.get("/:id", validateObjectIdParam("id"), requireSessionOwner(), asyncHandler(getSubgraph));
+router.get("/:id/stats", validateObjectIdParam("id"), requireSessionOwner(), asyncHandler(getGraphStats));
+router.get("/:id/paths", validateObjectIdParam("id"), requireSessionOwner(), asyncHandler(findGraphPaths));
+router.get("/:id/integrity", validateObjectIdParam("id"), requireSessionOwner(), asyncHandler(verifyGraphIntegrity));
 
 export default router;

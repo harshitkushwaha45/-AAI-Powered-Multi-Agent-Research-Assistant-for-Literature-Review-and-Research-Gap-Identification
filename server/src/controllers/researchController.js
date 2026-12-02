@@ -26,6 +26,7 @@ export async function startResearch(req, res) {
   }
 
   const session = await ResearchSession.create({
+    userId: req.user.id,
     topic: topic.trim(),
     historicalCutoffYear: validatedCutoff,
   });
@@ -53,7 +54,7 @@ export async function getSessionPapers(req, res) {
 }
 
 export async function listSessions(req, res) {
-  const sessions = await ResearchSession.find()
+  const sessions = await ResearchSession.find({ userId: req.user.id })
     .select("topic status paperCount graphStats hypothesisCount historicalCutoffYear createdAt")
     .sort({ createdAt: -1 })
     .limit(20)

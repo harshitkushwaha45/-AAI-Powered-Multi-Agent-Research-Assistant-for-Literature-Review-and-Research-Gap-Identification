@@ -25,3 +25,7 @@ services:
         value: https://research-gap-finder-eight.vercel.app
       - key: ML_SERVICE_URL
         value: https://aai-powered-multi-agent-research-9rd0.onrender.com
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d

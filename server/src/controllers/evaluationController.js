@@ -1,8 +1,26 @@
+import mongoose from "mongoose";
 import { EvaluationRun } from "../models/EvaluationRun.js";
+import { ResearchSession } from "../models/ResearchSession.js";
 import { BacktestingService } from "../services/backtestingService.js";
 
 export async function runBacktestJob(req, res) {
   const { sessionId, cutoffYear, evalStartYear, evalEndYear } = req.body;
+
+  if (sessionId) {
+    if (!req.user?.id) {
+      return res.status(401).json({ error: "Authentication required to backtest a private session." });
+    }
+    if (!mongoose.Types.ObjectId.isValid(sessionId)) {
+      return res.status(400).json({ error: "Invalid sessionId" });
+    }
+    const session = await ResearchSession.findById(sessionId).select("_id userId").lean();
+    if (!session) {
+      return res.status(404).json({ error: "Session not found" });
+    }
+    if (!session.userId || String(session.userId) !== String(req.user.id)) {
+      return res.status(403).json({ error: "You do not have access to this research session." });
+    }
+  }
 
   const result = await BacktestingService.runBacktest({
     sessionId,

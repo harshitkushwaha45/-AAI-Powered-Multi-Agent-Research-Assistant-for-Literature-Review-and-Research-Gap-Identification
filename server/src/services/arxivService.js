@@ -22,7 +22,7 @@ export async function searchArxiv(topic, maxResults = 20) {
       headers: {
         "User-Agent": "ResearchMind/1.0 (academic-research-tool; mailto:contact@researchmind.app)",
       },
-      timeout: 10000,
+      timeout: 15000,
     });
 
     const parsed = await parseStringPromise(data, { explicitArray: false });

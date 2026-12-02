@@ -41,8 +41,17 @@ export function useResearchSession(sessionId) {
         }, POLL_INTERVAL_MS);
       }
     } catch (err) {
-      consecutiveErrorsRef.current += 1;
+      const status = err.response?.status;
       const errMsg = err.response?.data?.error || err.message || "Connection lost";
+
+      // Auth, permission, and missing-session errors are terminal — don't spin retries.
+      if (status === 401 || status === 403 || status === 404) {
+        setIsReconnecting(false);
+        setError(errMsg);
+        return;
+      }
+
+      consecutiveErrorsRef.current += 1;
 
       if (consecutiveErrorsRef.current < MAX_CONSECUTIVE_ERRORS) {
         // Transient error — mark reconnecting and retry automatically
